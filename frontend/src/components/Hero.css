@@ -1,0 +1,109 @@
+.hero {
+  position: relative; /* needed for glow */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0px;
+  gap: 24px;
+  height: 90vh;
+  width: 100%;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 800px; /* size of the glow */
+  height: 800px;
+  background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 70%);
+  transform: translate(-50%, -50%);
+  filter: blur(150px);
+  z-index: 0;
+  pointer-events: none; /* so it doesn't block buttons */
+  animation: pulse 3s ease-in-out infinite;
+}
+
+/* subtle pulsing animation */
+@keyframes pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 0.5;
+  }
+}
+
+.hero-header h1,
+.hero-description,
+.buttons a {
+  position: relative;
+  z-index: 1; /* bring text above glow */
+}
+
+.hero-header h1 {
+  color: #FFF;
+  font-size: 80px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.hero-description {
+  width: 927px;
+  color: #FFF;
+
+  font-size: 20px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.buttons {
+  display: flex;
+  gap: 40px;
+}
+
+.get-started {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  width: 201px;
+  height: 50px;
+  border-radius: 30px;
+  background: #300;
+  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(10px);
+  color: #FFF;
+  font-size: 20px;
+  font-weight: 400;
+  transition: 0.3s;
+}
+.get-started:hover {
+  background: #500;
+}
+
+.learn-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 201px;
+  height: 50px;
+  border-radius: 30px;
+  text-decoration: none;
+  color: #FFF;
+  background: #171616;
+  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(10px);
+  font-size: 20px;
+  font-weight: 400;
+  transition: 0.3s;
+}
+.learn-more:hover {
+  background: rgb(36, 33, 33);
+}

@@ -1,0 +1,36 @@
+.footer {
+    margin-top: 50px;
+  position: relative;
+  display: flex;
+  padding: 29px 105px 218px 105px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+}
+
+.footer h1 {
+  color: #FFF;
+  font-size: 60px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  z-index: 2;
+}
+
+.footer-glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 503px;
+  flex-shrink: 0;
+  background: linear-gradient(186deg, #600 9.56%, rgba(255, 0, 0, 0.20) 79.97%);
+  filter: blur(90px);
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0.8;
+}

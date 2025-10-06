@@ -1,0 +1,109 @@
+.how-it-works {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 50px;
+  overflow: hidden;
+}
+
+.white-glow {
+  position: absolute;
+  top: -200px;
+  left: -100px;
+  width: 787px;
+  height: 750px;
+  transform: rotate(74.695deg);
+  filter: blur(150px);
+  opacity: 0.5;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.header {
+  color: #fff;
+  font-family: "Kode Mono";
+  font-size: 45px;
+  font-weight: 400;
+  margin-left: 100px;
+  z-index: 2;
+}
+
+.steps {
+  display: flex;
+  justify-content: center;
+  gap: 50px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+.step {
+  position: relative;
+  width: 427px;
+  height: 383px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+}
+
+.step:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 40px rgba(255, 255, 255, 0.25);
+}
+
+.card-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.7;
+  transform: rotate(186deg);
+  pointer-events: none;
+}
+
+.step h2,
+.step .description,
+.step svg,
+.step p {
+  position: relative;
+  z-index: 2;
+}
+
+.step h2 {
+  color: #fff;
+  font-size: 35px;
+}
+
+.description {
+  width: 85%;
+  color: #fff;
+  font-size: 20px;
+  text-align: center;
+  opacity: 0.9;
+}
+
+.step1,
+.step3 {
+  margin-top: 100px;
+}
+
+@media (max-width: 768px) {
+  .header {
+    text-align: center;
+    margin: 0;
+    font-size: 32px;
+  }
+
+  .step {
+    width: 90%;
+  }
+}

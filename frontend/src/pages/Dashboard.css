@@ -1,0 +1,772 @@
+.dashboard {
+  min-height: 100vh;
+  padding: 20px;
+  transition: all 0.3s ease;
+}
+
+.dashboard.dark {
+  background: #0a0a0a;
+  color: white;
+}
+
+.dashboard.light {
+  background: #f8f9fa;
+  color: #333;
+}
+
+/* Header */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid;
+}
+
+.dashboard.dark .dashboard-header {
+  border-bottom-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .dashboard-header {
+  border-bottom-color: rgba(0, 0, 0, 0.1);
+}
+
+.header-content h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  background: linear-gradient(135deg, #ff4444, #ff6666);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-content p {
+  margin: 5px 0 0 0;
+  opacity: 0.8;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.theme-toggle {
+  display: flex;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 4px;
+}
+
+.theme-btn {
+  background: none;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1.2rem;
+}
+
+.theme-btn.active {
+  background: #ff4444;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 25px;
+  padding: 5px;
+  border: 1px solid;
+}
+
+.dashboard.dark .search-bar {
+  border-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .search-bar {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+.search-bar input {
+  background: none;
+  border: none;
+  padding: 8px 15px;
+  color: inherit;
+  outline: none;
+  flex: 1;
+  min-width: 300px;
+}
+
+.search-btn {
+  background: #ff4444;
+  border: none;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.search-btn:hover {
+  background: #ff6666;
+  transform: scale(1.05);
+}
+
+/* Main Grid Layout */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: auto;
+  gap: 25px;
+  grid-template-areas:
+    "overview overview overview overview"
+    "quick-actions quick-actions recent-scans recent-scans"
+    "vulnerabilities vulnerabilities system-status performance"
+    "activity activity activity activity";
+  margin-bottom: 30px;
+}
+
+/* Overview Cards */
+.overview-cards {
+  grid-area: overview;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 25px;
+  border-radius: 15px;
+  transition: all 0.3s ease;
+  border: 1px solid;
+}
+
+.dashboard.dark .stat-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .stat-card {
+  background: white;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(255, 68, 68, 0.2);
+}
+
+.card-icon {
+  font-size: 2.5rem;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+}
+
+.total-scans .card-icon {
+  background: rgba(255, 68, 68, 0.2);
+  color: #ff4444;
+}
+
+.critical-issues .card-icon {
+  background: rgba(255, 0, 0, 0.2);
+  color: #ff0000;
+}
+
+.resolved .card-icon {
+  background: rgba(0, 170, 0, 0.2);
+  color: #00aa00;
+}
+
+.success-rate .card-icon {
+  background: rgba(0, 136, 255, 0.2);
+  color: #0088ff;
+}
+
+.card-content h3 {
+  font-size: 2.2rem;
+  margin: 0;
+  font-weight: bold;
+}
+
+.card-content p {
+  margin: 5px 0;
+  opacity: 0.8;
+  font-weight: 500;
+}
+
+.trend {
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.trend.positive {
+  color: #00aa00;
+}
+
+.trend.negative {
+  color: #ff4444;
+}
+
+.trend.stable {
+  color: #ffaa00;
+}
+
+/* Quick Actions */
+.quick-actions-section {
+  grid-area: quick-actions;
+}
+
+.quick-actions-section h3 {
+  margin-bottom: 20px;
+  color: #ff4444;
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dashboard.dark .action-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .action-card {
+  background: white;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.action-card:hover {
+  transform: translateY(-2px);
+  border-color: #ff4444;
+  box-shadow: 0 5px 15px rgba(255, 68, 68, 0.3);
+}
+
+.action-icon {
+  font-size: 2rem;
+}
+
+.action-card span {
+  font-weight: 500;
+}
+
+/* Recent Scans */
+.recent-scans {
+  grid-area: recent-scans;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-header h3 {
+  color: #ff4444;
+  margin: 0;
+}
+
+.view-all-btn {
+  background: none;
+  border: none;
+  color: #ff4444;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.view-all-btn:hover {
+  color: #ff6666;
+  transform: translateX(3px);
+}
+
+.scans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.scan-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid;
+  transition: all 0.3s ease;
+}
+
+.dashboard.dark .scan-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .scan-item {
+  background: white;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.scan-item:hover {
+  transform: translateX(5px);
+  border-color: #ff4444;
+}
+
+.scan-info h4 {
+  margin: 0 0 8px 0;
+  font-size: 1.1rem;
+}
+
+.scan-target {
+  margin: 0 0 10px 0;
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+.scan-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.issues-count {
+  color: #ff4444;
+  font-weight: bold;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 15px;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+/* Active Vulnerabilities */
+.active-vulnerabilities {
+  grid-area: vulnerabilities;
+}
+
+.vulnerabilities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.vulnerability-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid;
+  transition: all 0.3s ease;
+}
+
+.dashboard.dark .vulnerability-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .vulnerability-item {
+  background: white;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.vulnerability-item:hover {
+  transform: translateX(5px);
+  border-color: #ff4444;
+}
+
+.vuln-severity {
+  display: flex;
+  align-items: center;
+}
+
+.severity-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.vuln-info {
+  flex: 1;
+}
+
+.vuln-info h4 {
+  margin: 0 0 5px 0;
+  font-size: 1.1rem;
+}
+
+.vuln-target {
+  margin: 0 0 8px 0;
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+.discovered {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.vuln-status .status {
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.vuln-status .open {
+  background: rgba(255, 68, 68, 0.2);
+  color: #ff4444;
+  border: 1px solid #ff4444;
+}
+
+.vuln-status .in-progress {
+  background: rgba(255, 170, 0, 0.2);
+  color: #ffaa00;
+  border: 1px solid #ffaa00;
+}
+
+.vuln-status .resolved {
+  background: rgba(0, 170, 0, 0.2);
+  color: #00aa00;
+  border: 1px solid #00aa00;
+}
+
+/* System Status */
+.system-status {
+  grid-area: system-status;
+}
+
+.system-status h3 {
+  margin-bottom: 20px;
+  color: #ff4444;
+}
+
+.status-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid;
+}
+
+.dashboard.dark .status-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .status-item {
+  background: white;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.service-name {
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.last-check {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-text {
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+/* Performance Metrics */
+.performance-metrics {
+  grid-area: performance;
+}
+
+.performance-metrics h3 {
+  margin-bottom: 20px;
+  color: #ff4444;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+}
+
+.metric-card {
+  text-align: center;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid;
+}
+
+.dashboard.dark .metric-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .metric-card {
+  background: white;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.metric-value {
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.metric-label {
+  opacity: 0.8;
+  margin-bottom: 5px;
+}
+
+.metric-trend {
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+/* Activity Timeline */
+.activity-timeline {
+  grid-area: activity;
+}
+
+.activity-timeline h3 {
+  margin-bottom: 20px;
+  color: #ff4444;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 30px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ff4444;
+  opacity: 0.3;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 25px;
+  position: relative;
+}
+
+.timeline-marker {
+  width: 12px;
+  height: 12px;
+  background: #ff4444;
+  border-radius: 50%;
+  margin-right: 15px;
+  flex-shrink: 0;
+  position: absolute;
+  left: -30px;
+  top: 5px;
+}
+
+.timeline-content {
+  flex: 1;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid;
+}
+
+.dashboard.dark .timeline-content {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .timeline-content {
+  background: white;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.timeline-content strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.timeline-time {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* Footer */
+.dashboard-footer {
+  border-top: 1px solid;
+  padding-top: 20px;
+}
+
+.dashboard.dark .dashboard-footer {
+  border-top-color: rgba(255, 68, 68, 0.3);
+}
+
+.dashboard.light .dashboard-footer {
+  border-top-color: rgba(0, 0, 0, 0.1);
+}
+
+.footer-content {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-areas:
+      "overview overview"
+      "quick-actions quick-actions"
+      "recent-scans recent-scans"
+      "vulnerabilities vulnerabilities"
+      "system-status performance"
+      "activity activity";
+  }
+
+  .overview-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-header {
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .search-bar input {
+    min-width: 200px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "overview"
+      "quick-actions"
+      "recent-scans"
+      "vulnerabilities"
+      "system-status"
+      "performance"
+      "activity";
+  }
+
+  .overview-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .footer-content {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard {
+    padding: 15px;
+  }
+
+  .header-content h1 {
+    font-size: 2rem;
+  }
+
+  .actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+  }
+
+  .scan-item {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
+  .vulnerability-item {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+}

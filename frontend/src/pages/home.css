@@ -1,0 +1,32 @@
+*{
+    padding: 0;
+    margin: 0;
+    color: white;
+}
+
+body{
+    background-color: #000000;
+}
+.top-bulb {
+  position: absolute;
+  top: -200px; /* adjust to control how far up it sits */
+  left: 50%;
+  transform: translateX(-50%) rotate(74.695deg);
+  width: 787.526px;
+  height: 750.88px;
+  filter: blur(150px);
+  flex-shrink: 0;
+  opacity: 0.8; /* adjust brightness */
+  z-index: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .top-bulb {
+    width: 400px;
+    height: 380px;
+    top: -100px;
+    filter: blur(100px);
+  }
+}
+
