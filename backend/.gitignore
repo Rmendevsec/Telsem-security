@@ -46,3 +46,4 @@ coverage.xml
 # dotenv
 .env
 .env.*
+securityhub.db

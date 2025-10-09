@@ -1,3 +1,4 @@
+// services/api.js - Update to use your existing axios setup
 import axios from 'axios';
 
 const API_URL = 'http://localhost:5000';
@@ -29,26 +30,65 @@ api.interceptors.response.use(
   }
 );
 
+// Subdomain API endpoints
+export const subdomainAPI = {
+  startScan: (domain) => 
+    api.post('/api/subdomain/start-scan', { domain }),
+  
+  getScanResults: (scanId) => 
+    api.get(`/api/subdomain/scan-results/${scanId}`),
+  
+  stopScan: (scanId) => 
+    api.post('/api/subdomain/stop-scan', { scanId }),
+  
+  getScanHistory: () => 
+    api.get('/api/subdomain/scan-history'),
+  
+  healthCheck: () => 
+    api.get('/api/subdomain/health')
+};
+
 // Auth endpoints
 export const authAPI = {
   login: (username, password) => 
-    api.post('/auth/login', { username, password }),
+    api.post('/api/login', { username, password }),
   
   register: (username, email, password) => 
-    api.post('/auth/register', { username, email, password }),
-  
-  getProfile: () => api.get('/api/profile')
-};
-
-// Posts endpoints
-export const postsAPI = {
-  getPosts: () => api.get('/api/posts'),
-  getPost: (id) => api.get(`/api/posts/${id}`),
-  createPost: (data) => api.post('/api/posts', data),
-  updatePost: (id, data) => api.put(`/api/posts/${id}`, data),
-  deletePost: (id) => api.delete(`/api/posts/${id}`)
+    api.post('/api/register', { username, email, password })
 };
 
 // Health check endpoint
-export const healthCheck = () => api.get('/health');
+export const healthCheck = () => api.get('/api/health');
+const API_BASE_URL = 'http://localhost:5000/api';
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+export const scanDomain = async (domain) => {
+  const response = await api.post('/scan', { domain });
+  return response.data;
+};
+
+export const uploadJsonFile = async (file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  
+  const response = await api.post('/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+  return response.data;
+};
+
+export const getScanHistory = async (page = 1, perPage = 10) => {
+  const response = await api.get('/history', {
+    params: { page, per_page: perPage },
+  });
+  return response.data;
+};
 export default api;

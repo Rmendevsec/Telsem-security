@@ -22,8 +22,7 @@
     animation: float 6s ease-in-out infinite;
 }
 .reg-shadow{
-    
-content: '';
+    content: '';
     position: absolute;
     width: 500px;
     height: 300px;
@@ -98,7 +97,6 @@ content: '';
     transition: all 0.3s ease;
 }
 
-
 .register-group input:focus {
     outline: none;
     border-color: #ff4444;
@@ -123,7 +121,8 @@ content: '';
   display: flex;
   justify-content: center;
   align-items: center;
-margin-left: 100px;}
+  margin-left: 100px;
+}
 
 .sbt-btn:hover:not(:disabled) {
   background: #500;
@@ -131,7 +130,7 @@ margin-left: 100px;}
   cursor: pointer;
 }
 
-sbt-btn:disabled {
+.sbt-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
@@ -163,8 +162,7 @@ sbt-btn:disabled {
 
 /* Responsive */
 @media (max-width: 480px) {
-    .auth-
-     {
+    .auth-form {
         padding: 30px 20px;
         margin: 10px;
     }

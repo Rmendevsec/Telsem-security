@@ -1,10 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react'
 import './Dashboard.css';
-import VulnerabilityScanner from '../components/VulnerabilityScanner';
 import ReportsAnalytics from '../components/ReportsAnalytics';
-import ProjectManagement from '../components/ProjectManagement';
-import ToolIntegrations from '../components/ToolIntegrations';
-import NotificationsAlerts from '../components/NotificationsAlerts';
+import { FaArrowLeft, FaArrowRight, FaServer, FaGlobe, FaFolder, FaDesktop, FaNetworkWired, FaDownload } from "react-icons/fa";
+import { MdDashboard } from "react-icons/md";
+import { GoCodescan } from "react-icons/go";
+import { IoIosHelpCircle } from "react-icons/io";
+import { HiOutlineDocumentReport } from "react-icons/hi";
+import logo from '../components/logo.png';
+import AssetGraphVisualization from '../components/AssetGraphVisualization';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({});
@@ -12,395 +15,265 @@ const Dashboard = () => {
   const [activeVulnerabilities, setActiveVulnerabilities] = useState([]);
   const [systemStatus, setSystemStatus] = useState({});
   const [darkMode, setDarkMode] = useState(true);
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [scanResults, setScanResults] = useState(null);
+  const [isScanning, setIsScanning] = useState(false);
 
-  // Mock data initialization
-  useEffect(() => {
-    const mockStats = {
-      totalScans: 128,
-      criticalIssues: 12,
-      resolvedIssues: 89,
-      successRate: 94,
-      activeProjects: 8,
-      teamMembers: 15,
-      uptime: 99.8,
-      responseTime: '2.3s'
-    };
-
-    const mockRecentScans = [
-      {
-        id: 1,
-        name: 'Web App Security Scan',
-        target: 'https://app.example.com',
-        status: 'completed',
-        issues: 5,
-        duration: '45m',
-        timestamp: new Date(Date.now() - 30 * 60000).toISOString()
-      },
-      {
-        id: 2,
-        name: 'Network Infrastructure',
-        target: '192.168.1.0/24',
-        status: 'in-progress',
-        issues: 0,
-        duration: '12m',
-        timestamp: new Date(Date.now() - 15 * 60000).toISOString()
-      },
-      {
-        id: 3,
-        name: 'API Security Assessment',
-        target: 'https://api.example.com',
-        status: 'completed',
-        issues: 2,
-        duration: '28m',
-        timestamp: new Date(Date.now() - 2 * 3600000).toISOString()
-      },
-      {
-        id: 4,
-        name: 'Mobile App Testing',
-        target: 'com.example.app',
-        status: 'failed',
-        issues: 0,
-        duration: '5m',
-        timestamp: new Date(Date.now() - 5 * 3600000).toISOString()
-      }
-    ];
-
-    const mockVulnerabilities = [
-      {
-        id: 1,
-        title: 'SQL Injection',
-        severity: 'critical',
-        target: 'Login Endpoint',
-        discovered: '2 hours ago',
-        status: 'open'
-      },
-      {
-        id: 2,
-        title: 'XSS Vulnerability',
-        severity: 'high',
-        target: 'Search Function',
-        discovered: '5 hours ago',
-        status: 'in-progress'
-      },
-      {
-        id: 3,
-        title: 'CORS Misconfiguration',
-        severity: 'medium',
-        target: 'API Gateway',
-        discovered: '1 day ago',
-        status: 'open'
-      },
-      {
-        id: 4,
-        title: 'Information Disclosure',
-        severity: 'low',
-        target: 'Error Pages',
-        discovered: '2 days ago',
-        status: 'resolved'
-      }
-    ];
-
-    const mockSystemStatus = {
-      scanner: { status: 'online', lastCheck: '2 min ago' },
-      database: { status: 'online', lastCheck: '1 min ago' },
-      api: { status: 'online', lastCheck: '30 sec ago' },
-      notifications: { status: 'degraded', lastCheck: '5 min ago' }
-    };
-
-    setStats(mockStats);
-    setRecentScans(mockRecentScans);
-    setActiveVulnerabilities(mockVulnerabilities);
-    setSystemStatus(mockSystemStatus);
-  }, []);
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'completed': return '#00aa00';
-      case 'in-progress': return '#ffaa00';
-      case 'failed': return '#ff4444';
-      case 'online': return '#00aa00';
-      case 'degraded': return '#ffaa00';
-      case 'offline': return '#ff4444';
-      default: return '#666666';
-    }
-  };
-
-  const getSeverityColor = (severity) => {
-    switch (severity) {
-      case 'critical': return '#ff0000';
-      case 'high': return '#ff4444';
-      case 'medium': return '#ffaa00';
-      case 'low': return '#00aa00';
-      default: return '#666666';
-    }
-  };
-
-  const getTimeAgo = (timestamp) => {
-    const now = new Date();
-    const time = new Date(timestamp);
-    const diff = now - time;
-    
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-    
-    if (minutes < 1) return 'Just now';
-    if (minutes < 60) return `${minutes}m ago`;
-    if (hours < 24) return `${hours}h ago`;
-    return `${days}d ago`;
-  };
-
-  const quickActions = [
-    { icon: '🔍', label: 'Quick Scan', action: () => alert('Starting quick scan...') },
-    { icon: '📊', label: 'New Report', action: () => alert('Creating new report...') },
-    { icon: '🛡️', label: 'Security Check', action: () => alert('Running security check...') },
-    { icon: '🔔', label: 'View Alerts', action: () => alert('Showing alerts...') },
-    { icon: '📋', label: 'Create Project', action: () => alert('Creating new project...') },
-    { icon: '⚙️', label: 'Settings', action: () => alert('Opening settings...') }
+  const sidebarTabs = [
+    { id: 'dashboard', icon: <MdDashboard />, label: 'Dashboard' },
+    { id: 'scanner', icon: <GoCodescan />, label: 'Vulnerability Scanner' },
+    { id: 'reports', icon: <HiOutlineDocumentReport />, label: 'Reports & Analytics' },
+    { id: 'help', icon: <IoIosHelpCircle />, label: 'Help & Support' }
   ];
 
-  return (
-    <div className={`dashboard ${darkMode ? 'dark' : 'light'}`}>
-      {/* Header */}
-      <div className="dashboard-header">
-        <div className="header-content">
-          <h1>Security Dashboard</h1>
-          <p>Real-time overview of your security posture</p>
-        </div>
-        <div className="header-actions">
-          <div className="theme-toggle">
-            <button 
-              className={`theme-btn ${darkMode ? 'active' : ''}`}
-              onClick={() => setDarkMode(true)}
-            >
-              🌙
-            </button>
-            <button 
-              className={`theme-btn ${!darkMode ? 'active' : ''}`}
-              onClick={() => setDarkMode(false)}
-            >
-              ☀️
-            </button>
-          </div>
-          <div className="search-bar">
-            <input type="text" placeholder="Search scans, projects, vulnerabilities..." />
-            <button className="search-btn">🔍</button>
-          </div>
-        </div>
-      </div>
+  // Mock data for demonstration
+  useEffect(() => {
+    // Simulate fetching data
+    setStats({
+      totalEndpoints: 42,
+      subdomains: 15,
+      ips: 8,
+      assets: 67,
+      vulnerabilities: 12
+    });
 
-      {/* Main Dashboard Grid */}
-      <div className="dashboard-grid">
-        {/* Overview Cards */}
-        <div className="overview-cards">
-          <div className="stat-card total-scans">
-            <div className="card-icon">🔍</div>
-            <div className="card-content">
-              <h3>{stats.totalScans}</h3>
-              <p>Total Scans</p>
-              <span className="trend positive">+12% this week</span>
+    setRecentScans([
+      { id: 1, domain: 'example.com', date: '2023-10-15', status: 'Completed', endpoints: 23 },
+      { id: 2, domain: 'api.example.com', date: '2023-10-14', status: 'Completed', endpoints: 15 },
+      { id: 3, domain: 'test.org', date: '2023-10-13', status: 'Failed', endpoints: 0 }
+    ]);
+
+    setActiveVulnerabilities([
+      { id: 1, severity: 'High', type: 'SQL Injection', endpoint: '/api/users' },
+      { id: 2, severity: 'Medium', type: 'XSS', endpoint: '/contact' },
+      { id: 3, severity: 'Low', type: 'Information Disclosure', endpoint: '/api/config' }
+    ]);
+
+    setSystemStatus({
+      scanner: 'Online',
+      database: 'Online',
+      api: 'Online'
+    });
+  }, []);
+
+  // Function to simulate API scanning
+  const startScan = async (domain) => {
+    setIsScanning(true);
+    
+    // Simulate API call
+    setTimeout(() => {
+      const mockResults = {
+        domain: domain,
+        timestamp: new Date().toISOString(),
+        subdomains: [
+          { name: 'api.example.com', type: 'subdomain', icon: 'globe' },
+          { name: 'admin.example.com', type: 'subdomain', icon: 'globe' },
+          { name: 'cdn.example.com', type: 'subdomain', icon: 'globe' }
+        ],
+        endpoints: [
+          { path: '/api/v1/users', method: 'GET', type: 'endpoint', icon: 'server' },
+          { path: '/api/v1/users/{id}', method: 'GET', type: 'endpoint', icon: 'server' },
+          { path: '/api/v1/products', method: 'GET', type: 'endpoint', icon: 'server' },
+          { path: '/admin', method: 'GET', type: 'folder', icon: 'folder' },
+          { path: '/static/images', method: 'GET', type: 'folder', icon: 'folder' }
+        ],
+        ips: [
+          { address: '192.168.1.1', type: 'server', icon: 'desktop' },
+          { address: '192.168.1.2', type: 'load-balancer', icon: 'network' },
+          { address: '192.168.1.3', type: 'database', icon: 'server' }
+        ],
+        assets: [
+          { name: 'Web Server', type: 'server', icon: 'server', ip: '192.168.1.1' },
+          { name: 'Database Server', type: 'database', icon: 'server', ip: '192.168.1.3' },
+          { name: 'Main Website', type: 'domain', icon: 'globe', domain: 'example.com' },
+          { name: 'API Gateway', type: 'subdomain', icon: 'globe', domain: 'api.example.com' },
+          { name: 'Admin Panel', type: 'folder', icon: 'folder', path: '/admin' }
+        ]
+      };
+      
+      setScanResults(mockResults);
+      setIsScanning(false);
+    }, 3000);
+  };
+
+  const exportData = () => {
+    if (!scanResults) return;
+    
+    const dataStr = JSON.stringify(scanResults, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `scan-results-${scanResults.domain}-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const renderActiveComponent = () => {
+    switch (activeTab) {
+      case 'dashboard':
+        return (
+          <div className="dashboard-content">
+            <div className="dashboard-header">
+              <h1>API Endpoint Scanner Dashboard</h1>
+              <p>Comprehensive security scanning and visualization</p>
             </div>
-          </div>
 
-          <div className="stat-card critical-issues">
-            <div className="card-icon">🚨</div>
-            <div className="card-content">
-              <h3>{stats.criticalIssues}</h3>
-              <p>Critical Issues</p>
-              <span className="trend negative">-5% this week</span>
+            {/* Stats Overview */}
+            <div className="stats-grid">
+              <div className="stat-card">
+                <div className="stat-icon endpoints">
+                  <FaServer />
+                </div>
+                <div className="stat-info">
+                  <h3>{stats.totalEndpoints || 0}</h3>
+                  <p>API Endpoints</p>
+                </div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-icon subdomains">
+                  <FaGlobe />
+                </div>
+                <div className="stat-info">
+                  <h3>{stats.subdomains || 0}</h3>
+                  <p>Subdomains</p>
+                </div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-icon ips">
+                  <FaNetworkWired />
+                </div>
+                <div className="stat-info">
+                  <h3>{stats.ips || 0}</h3>
+                  <p>IP Addresses</p>
+                </div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-icon vulnerabilities">
+                  <FaDesktop />
+                </div>
+                <div className="stat-info">
+                  <h3>{stats.vulnerabilities || 0}</h3>
+                  <p>Vulnerabilities</p>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="stat-card resolved">
-            <div className="card-icon">✅</div>
-            <div className="card-content">
-              <h3>{stats.resolvedIssues}</h3>
-              <p>Resolved</p>
-              <span className="trend positive">+8% this week</span>
+            {/* Quick Scan Section */}
+            <div className="scan-section">
+              <h2>Quick Domain Scan</h2>
+              <div className="scan-input-group">
+                <input 
+                  type="text" 
+                  placeholder="Enter domain to scan (e.g., example.com)" 
+                  className="scan-input"
+                  id="scanDomain"
+                />
+                <button 
+                  className="scan-button"
+                  onClick={() => {
+                    const domain = document.getElementById('scanDomain').value;
+                    if (domain) startScan(domain);
+                  }}
+                  disabled={isScanning}
+                >
+                  {isScanning ? 'Scanning...' : 'Start Scan'}
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div className="stat-card success-rate">
-            <div className="card-icon">📈</div>
-            <div className="card-content">
-              <h3>{stats.successRate}%</h3>
-              <p>Success Rate</p>
-              <span className="trend positive">+2% this week</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="quick-actions-section">
-          <h3>Quick Actions</h3>
-          <div className="actions-grid">
-            {quickActions.map((action, index) => (
-              <button
-                key={index}
-                className="action-card"
-                onClick={action.action}
-              >
-                <div className="action-icon">{action.icon}</div>
-                <span>{action.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Recent Scans */}
-        <div className="recent-scans">
-          <div className="section-header">
-            <h3>Recent Scans</h3>
-            <button className="view-all-btn">View All →</button>
-          </div>
-          <div className="scans-list">
-            {recentScans.map(scan => (
-              <div key={scan.id} className="scan-item">
-                <div className="scan-info">
-                  <h4>{scan.name}</h4>
-                  <p className="scan-target">{scan.target}</p>
-                  <div className="scan-meta">
-                    <span>{getTimeAgo(scan.timestamp)}</span>
-                    <span>•</span>
-                    <span>{scan.duration}</span>
-                    {scan.issues > 0 && (
-                      <>
-                        <span>•</span>
-                        <span className="issues-count">{scan.issues} issues</span>
-                      </>
-                    )}
+            {/* Recent Scans */}
+            <div className="recent-scans">
+              <h2>Recent Scans</h2>
+              <div className="scans-list">
+                {recentScans.map(scan => (
+                  <div key={scan.id} className="scan-item">
+                    <div className="scan-domain">{scan.domain}</div>
+                    <div className="scan-date">{scan.date}</div>
+                    <div className={`scan-status ${scan.status.toLowerCase()}`}>
+                      {scan.status}
+                    </div>
+                    <div className="scan-endpoints">{scan.endpoints} endpoints</div>
                   </div>
-                </div>
-                <div className="scan-status">
-                  <span 
-                    className="status-badge"
-                    style={{ backgroundColor: getStatusColor(scan.status) }}
-                  >
-                    {scan.status}
-                  </span>
-                </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
+        );
+      case 'scanner':
+        return < AssetGraphVisualization />
+      case 'reports':
+        return <ReportsAnalytics scanData={scanResults} />;
+      case 'help':
+        return (
+          <div className="help-content">
+            <h2>Help & Support</h2>
+            <div className="help-sections">
+              <div className="help-section">
+                <h3>How to Use the Scanner</h3>
+                <p>Enter a domain in the scanner tab to discover all subdomains, API endpoints, and associated assets.</p>
+              </div>
+              <div className="help-section">
+                <h3>Understanding the Visualization</h3>
+                <p>The graph visualization uses different icons to represent various asset types:</p>
+                <ul>
+                  <li><FaDesktop /> Computer/Server</li>
+                  <li><FaGlobe /> Domain/Subdomain</li>
+                  <li><FaFolder /> Folder/Directory</li>
+                  <li><FaServer /> API Endpoint</li>
+                  <li><FaNetworkWired /> Network Device</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        );
+      default:
+        return <div>Select a tab from the sidebar</div>;
+    }
+  };
+
+  return (
+    <div className={`dashboard-container ${darkMode ? 'dark' : 'light'}`}>
+      {/* Sidebar */}
+      <div className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
+        <div className="sidebar-header">
+          {!sidebarCollapsed && (
+            <div className="logo-section">
+              <img src={logo} alt="" className='dashboard-logo'/>
+            </div>
+          )}
+          <button 
+            className="sidebar-toggle"
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          >
+            {sidebarCollapsed ? <FaArrowRight /> : <FaArrowLeft />}
+          </button>
         </div>
 
-        {/* Active Vulnerabilities */}
-        <div className="active-vulnerabilities">
-          <div className="section-header">
-            <h3>Active Vulnerabilities</h3>
-            <button className="view-all-btn">View All →</button>
-          </div>
-          <div className="vulnerabilities-list">
-            {activeVulnerabilities.map(vuln => (
-              <div key={vuln.id} className="vulnerability-item">
-                <div className="vuln-severity">
-                  <div 
-                    className="severity-dot"
-                    style={{ backgroundColor: getSeverityColor(vuln.severity) }}
-                  ></div>
-                </div>
-                <div className="vuln-info">
-                  <h4>{vuln.title}</h4>
-                  <p className="vuln-target">{vuln.target}</p>
-                  <span className="discovered">Discovered {vuln.discovered}</span>
-                </div>
-                <div className="vuln-status">
-                  <span className={`status ${vuln.status}`}>{vuln.status}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <nav className="sidebar-nav">
+          {sidebarTabs.map(tab => (
+            <button
+              key={tab.id}
+              className={`nav-item ${activeTab === tab.id ? 'active' : ''}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              <span className="nav-icon">{tab.icon}</span>
+              {!sidebarCollapsed && <span className="nav-label">{tab.label}</span>}
+            </button>
+          ))}
+        </nav>
 
-        {/* System Status */}
-        <div className="system-status">
-          <h3>System Status</h3>
-          <div className="status-grid">
-            {Object.entries(systemStatus).map(([service, info]) => (
-              <div key={service} className="status-item">
-                <div className="service-info">
-                  <span className="service-name">{service}</span>
-                  <span className="last-check">{info.lastCheck}</span>
-                </div>
-                <div className="status-indicator">
-                  <div 
-                    className="status-dot"
-                    style={{ backgroundColor: getStatusColor(info.status) }}
-                  ></div>
-                  <span className="status-text">{info.status}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Performance Metrics */}
-        <div className="performance-metrics">
-          <h3>Performance Metrics</h3>
-          <div className="metrics-grid">
-            <div className="metric-card">
-              <div className="metric-value">{stats.uptime}%</div>
-              <div className="metric-label">Uptime</div>
-              <div className="metric-trend positive">+0.2%</div>
-            </div>
-            <div className="metric-card">
-              <div className="metric-value">{stats.responseTime}</div>
-              <div className="metric-label">Avg Response</div>
-              <div className="metric-trend negative">-0.3s</div>
-            </div>
-            <div className="metric-card">
-              <div className="metric-value">{stats.activeProjects}</div>
-              <div className="metric-label">Active Projects</div>
-              <div className="metric-trend positive">+2</div>
-            </div>
-            <div className="metric-card">
-              <div className="metric-value">{stats.teamMembers}</div>
-              <div className="metric-label">Team Members</div>
-              <div className="metric-trend stable">0</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Recent Activity Timeline */}
-        <div className="activity-timeline">
-          <h3>Recent Activity</h3>
-          <div className="timeline">
-            <div className="timeline-item">
-              <div className="timeline-marker"></div>
-              <div className="timeline-content">
-                <strong>SQL Injection scan</strong> completed
-                <span className="timeline-time">2 minutes ago</span>
-              </div>
-            </div>
-            <div className="timeline-item">
-              <div className="timeline-marker"></div>
-              <div className="timeline-content">
-                <strong>New vulnerability</strong> detected in API endpoint
-                <span className="timeline-time">15 minutes ago</span>
-              </div>
-            </div>
-            <div className="timeline-item">
-              <div className="timeline-marker"></div>
-              <div className="timeline-content">
-                <strong>Security report</strong> generated for Project Alpha
-                <span className="timeline-time">1 hour ago</span>
-              </div>
-            </div>
-            <div className="timeline-item">
-              <div className="timeline-marker"></div>
-              <div className="timeline-content">
-                <strong>System backup</strong> completed successfully
-                <span className="timeline-time">3 hours ago</span>
-              </div>
-            </div>
-          </div>
+        <div className="sidebar-footer">
+     
         </div>
       </div>
-<VulnerabilityScanner />
-<ReportsAnalytics />
-<ProjectManagement />
-<ToolIntegrations />
-<NotificationsAlerts />
+
+      {/* Main Content */}
+      <div className="main-content">
+        {renderActiveComponent()}
+      </div>
     </div>
   );
 };
