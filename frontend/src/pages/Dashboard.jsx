@@ -1,13 +1,15 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react';
 import './Dashboard.css';
-import ReportsAnalytics from '../components/ReportsAnalytics';
-import { FaArrowLeft, FaArrowRight, FaServer, FaGlobe, FaFolder, FaDesktop, FaNetworkWired, FaDownload } from "react-icons/fa";
+import { 
+  FaArrowLeft, FaArrowRight, FaGlobe, FaNetworkWired, FaShieldAlt,
+  FaBug, FaCogs, FaChartBar
+} from "react-icons/fa";
 import { MdDashboard } from "react-icons/md";
-import { GoCodescan } from "react-icons/go";
 import { IoIosHelpCircle } from "react-icons/io";
 import { HiOutlineDocumentReport } from "react-icons/hi";
 import logo from '../components/logo.png';
-import AssetGraphVisualization from '../components/AssetGraphVisualization';
+import SubdomainGraphCreative from '../components/GraphVisualization';
+import SecurityScanDashboar from '../components/SecurityScanDashboard';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({});
@@ -17,220 +19,88 @@ const Dashboard = () => {
   const [darkMode, setDarkMode] = useState(true);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [scanResults, setScanResults] = useState(null);
-  const [isScanning, setIsScanning] = useState(false);
+  const [authToken, setAuthToken] = useState(localStorage.getItem('authToken'));
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem('user') || 'null'));
 
   const sidebarTabs = [
     { id: 'dashboard', icon: <MdDashboard />, label: 'Dashboard' },
-    { id: 'scanner', icon: <GoCodescan />, label: 'Vulnerability Scanner' },
+    { id: 'subdomain-scanner', icon: <FaGlobe />, label: 'Subdomain Scanner' },
+    { id: 'security-scanner', icon: <FaShieldAlt />, label: 'Security Scanner' },
+    { id: 'api-scanner', icon: <FaCogs />, label: 'API Security' },
+    { id: 'network-scanner', icon: <FaNetworkWired />, label: 'Network Scan' },
     { id: 'reports', icon: <HiOutlineDocumentReport />, label: 'Reports & Analytics' },
     { id: 'help', icon: <IoIosHelpCircle />, label: 'Help & Support' }
   ];
 
-  // Mock data for demonstration
   useEffect(() => {
-    // Simulate fetching data
     setStats({
       totalEndpoints: 42,
       subdomains: 15,
       ips: 8,
       assets: 67,
-      vulnerabilities: 12
+      vulnerabilities: 12,
+      apiEndpoints: 23,
+      securityScore: 76
     });
 
     setRecentScans([
-      { id: 1, domain: 'example.com', date: '2023-10-15', status: 'Completed', endpoints: 23 },
-      { id: 2, domain: 'api.example.com', date: '2023-10-14', status: 'Completed', endpoints: 15 },
-      { id: 3, domain: 'test.org', date: '2023-10-13', status: 'Failed', endpoints: 0 }
+      { id: 1, domain: 'example.com', date: '2023-10-15', status: 'Completed' },
+      { id: 2, domain: 'api.example.com', date: '2023-10-14', status: 'Completed' },
+      { id: 3, domain: 'test.org', date: '2023-10-13', status: 'Failed' },
+      { id: 4, domain: 'target.com', date: '2023-10-12', status: 'Completed' }
     ]);
 
     setActiveVulnerabilities([
       { id: 1, severity: 'High', type: 'SQL Injection', endpoint: '/api/users' },
       { id: 2, severity: 'Medium', type: 'XSS', endpoint: '/contact' },
-      { id: 3, severity: 'Low', type: 'Information Disclosure', endpoint: '/api/config' }
+      { id: 3, severity: 'Critical', type: 'Command Injection', endpoint: '/api/admin' }
     ]);
 
     setSystemStatus({
       scanner: 'Online',
       database: 'Online',
-      api: 'Online'
+      api: 'Online',
+      ai_engine: 'Online'
     });
+
+    const token = localStorage.getItem('authToken');
+    const userData = localStorage.getItem('user');
+    if (token) {
+      setAuthToken(token);
+      setUser(userData ? JSON.parse(userData) : null);
+    }
   }, []);
-
-  // Function to simulate API scanning
-  const startScan = async (domain) => {
-    setIsScanning(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      const mockResults = {
-        domain: domain,
-        timestamp: new Date().toISOString(),
-        subdomains: [
-          { name: 'api.example.com', type: 'subdomain', icon: 'globe' },
-          { name: 'admin.example.com', type: 'subdomain', icon: 'globe' },
-          { name: 'cdn.example.com', type: 'subdomain', icon: 'globe' }
-        ],
-        endpoints: [
-          { path: '/api/v1/users', method: 'GET', type: 'endpoint', icon: 'server' },
-          { path: '/api/v1/users/{id}', method: 'GET', type: 'endpoint', icon: 'server' },
-          { path: '/api/v1/products', method: 'GET', type: 'endpoint', icon: 'server' },
-          { path: '/admin', method: 'GET', type: 'folder', icon: 'folder' },
-          { path: '/static/images', method: 'GET', type: 'folder', icon: 'folder' }
-        ],
-        ips: [
-          { address: '192.168.1.1', type: 'server', icon: 'desktop' },
-          { address: '192.168.1.2', type: 'load-balancer', icon: 'network' },
-          { address: '192.168.1.3', type: 'database', icon: 'server' }
-        ],
-        assets: [
-          { name: 'Web Server', type: 'server', icon: 'server', ip: '192.168.1.1' },
-          { name: 'Database Server', type: 'database', icon: 'server', ip: '192.168.1.3' },
-          { name: 'Main Website', type: 'domain', icon: 'globe', domain: 'example.com' },
-          { name: 'API Gateway', type: 'subdomain', icon: 'globe', domain: 'api.example.com' },
-          { name: 'Admin Panel', type: 'folder', icon: 'folder', path: '/admin' }
-        ]
-      };
-      
-      setScanResults(mockResults);
-      setIsScanning(false);
-    }, 3000);
-  };
-
-  const exportData = () => {
-    if (!scanResults) return;
-    
-    const dataStr = JSON.stringify(scanResults, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `scan-results-${scanResults.domain}-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   const renderActiveComponent = () => {
     switch (activeTab) {
       case 'dashboard':
         return (
-          <div className="dashboard-content">
-            <div className="dashboard-header">
-              <h1>API Endpoint Scanner Dashboard</h1>
-              <p>Comprehensive security scanning and visualization</p>
-            </div>
-
-            {/* Stats Overview */}
-            <div className="stats-grid">
-              <div className="stat-card">
-                <div className="stat-icon endpoints">
-                  <FaServer />
-                </div>
-                <div className="stat-info">
-                  <h3>{stats.totalEndpoints || 0}</h3>
-                  <p>API Endpoints</p>
-                </div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-icon subdomains">
-                  <FaGlobe />
-                </div>
-                <div className="stat-info">
-                  <h3>{stats.subdomains || 0}</h3>
-                  <p>Subdomains</p>
-                </div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-icon ips">
-                  <FaNetworkWired />
-                </div>
-                <div className="stat-info">
-                  <h3>{stats.ips || 0}</h3>
-                  <p>IP Addresses</p>
-                </div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-icon vulnerabilities">
-                  <FaDesktop />
-                </div>
-                <div className="stat-info">
-                  <h3>{stats.vulnerabilities || 0}</h3>
-                  <p>Vulnerabilities</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Scan Section */}
-            <div className="scan-section">
-              <h2>Quick Domain Scan</h2>
-              <div className="scan-input-group">
-                <input 
-                  type="text" 
-                  placeholder="Enter domain to scan (e.g., example.com)" 
-                  className="scan-input"
-                  id="scanDomain"
-                />
-                <button 
-                  className="scan-button"
-                  onClick={() => {
-                    const domain = document.getElementById('scanDomain').value;
-                    if (domain) startScan(domain);
-                  }}
-                  disabled={isScanning}
-                >
-                  {isScanning ? 'Scanning...' : 'Start Scan'}
-                </button>
-              </div>
-            </div>
-
-            {/* Recent Scans */}
-            <div className="recent-scans">
-              <h2>Recent Scans</h2>
-              <div className="scans-list">
-                {recentScans.map(scan => (
-                  <div key={scan.id} className="scan-item">
-                    <div className="scan-domain">{scan.domain}</div>
-                    <div className="scan-date">{scan.date}</div>
-                    <div className={`scan-status ${scan.status.toLowerCase()}`}>
-                      {scan.status}
-                    </div>
-                    <div className="scan-endpoints">{scan.endpoints} endpoints</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <EnhancedDashboardHome 
+            stats={stats}
+            recentScans={recentScans}
+            vulnerabilities={activeVulnerabilities}
+            authToken={authToken}
+            user={user}
+          />
         );
-      case 'scanner':
-        return < AssetGraphVisualization />
+      case 'subdomain-scanner':
+        return <SubdomainGraphCreative />;
+      case 'security-scanner':
+      case 'api-scanner':
+      case 'network-scanner':
+        return <SecurityScanDashboar activeTab={activeTab} authToken={authToken} />;
       case 'reports':
-        return <ReportsAnalytics scanData={scanResults} />;
+        return <ReportsAnalytics />;
       case 'help':
-        return (
-          <div className="help-content">
-            <h2>Help & Support</h2>
-            <div className="help-sections">
-              <div className="help-section">
-                <h3>How to Use the Scanner</h3>
-                <p>Enter a domain in the scanner tab to discover all subdomains, API endpoints, and associated assets.</p>
-              </div>
-              <div className="help-section">
-                <h3>Understanding the Visualization</h3>
-                <p>The graph visualization uses different icons to represent various asset types:</p>
-                <ul>
-                  <li><FaDesktop /> Computer/Server</li>
-                  <li><FaGlobe /> Domain/Subdomain</li>
-                  <li><FaFolder /> Folder/Directory</li>
-                  <li><FaServer /> API Endpoint</li>
-                  <li><FaNetworkWired /> Network Device</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        );
+        return <HelpSupport />;
       default:
-        return <div>Select a tab from the sidebar</div>;
+        return <EnhancedDashboardHome 
+          stats={stats}
+          recentScans={recentScans}
+          vulnerabilities={activeVulnerabilities}
+          authToken={authToken}
+          user={user}
+        />;
     }
   };
 
@@ -241,7 +111,7 @@ const Dashboard = () => {
         <div className="sidebar-header">
           {!sidebarCollapsed && (
             <div className="logo-section">
-              <img src={logo} alt="" className='dashboard-logo'/>
+              <img src={logo} alt="Telsem" className="dashboard-logo" />
             </div>
           )}
           <button 
@@ -266,7 +136,31 @@ const Dashboard = () => {
         </nav>
 
         <div className="sidebar-footer">
-     
+          {!authToken ? (
+            <button 
+              className="auth-button login"
+              onClick={() => window.location.href = '/login'}
+            >
+              {sidebarCollapsed ? <FaCogs /> : 'Login / Register'}
+            </button>
+          ) : (
+            <div className="user-info">
+              <span className="user-name">{user ? user.name : 'User'}</span>
+              <button 
+                className="auth-button logout"
+                onClick={() => {
+                  localStorage.removeItem('authToken');
+                  localStorage.removeItem('user');
+                  setAuthToken(null);
+                  setUser(null);
+                  alert('Logged out successfully');
+                  window.location.href = '/';
+                }}
+              >
+                {sidebarCollapsed ? <FaCogs /> : 'Logout'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -277,5 +171,126 @@ const Dashboard = () => {
     </div>
   );
 };
+
+// === Dashboard Home (with username edit) ===
+const EnhancedDashboardHome = ({ stats, recentScans, vulnerabilities, authToken, user }) => {
+  const [editableName, setEditableName] = useState(user?.name || '');
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleSaveName = () => {
+    const updatedUser = { ...user, name: editableName };
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+    setIsEditing(false);
+    alert('Username updated successfully!');
+    window.location.reload();
+  };
+
+  return (
+    <div className="enhanced-dashboard-home">
+      <div className="user-edit-section">
+        <h2>User Profile</h2>
+        <div className="edit-container">
+          <label>Username:</label>
+          {isEditing ? (
+            <div className="edit-field">
+              <input
+                type="text"
+                value={editableName}
+                onChange={(e) => setEditableName(e.target.value)}
+                className="edit-input"
+              />
+              <button className="save-btn" onClick={handleSaveName}>Save</button>
+              <button className="cancel-btn" onClick={() => setIsEditing(false)}>Cancel</button>
+            </div>
+          ) : (
+            <div className="display-field">
+              <span className="username-display">{editableName}</span>
+              <button className="edit-btn" onClick={() => setIsEditing(true)}>Edit</button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Add any additional dashboard sections here */}
+      <div className="recent-activity">
+        <div className="activity-section">
+          <h3>Recent Scans</h3>
+          <div className="scan-list">
+            {recentScans.map(scan => (
+              <div key={scan.id} className="scan-item">
+                <strong>{scan.domain}</strong> — {scan.status}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="activity-section">
+          <h3>Active Vulnerabilities</h3>
+          <div className="vulnerabilities-list">
+            {vulnerabilities.map(vuln => (
+              <div key={vuln.id} className={`vulnerability-item ${vuln.severity.toLowerCase()}`}>
+                <div className="vuln-severity">{vuln.severity}</div>
+                <div className="vuln-details">
+                  <div className="vuln-type">{vuln.type}</div>
+                  <div className="vuln-endpoint">{vuln.endpoint}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// === Reports & Help (unchanged) ===
+const ReportsAnalytics = () => (
+  <div className="reports-analytics">
+    <h1>Security Reports & Analytics</h1>
+    <div className="reports-grid">
+      <div className="report-card">
+        <FaChartBar className="report-icon" />
+        <h3>Vulnerability Trends</h3>
+        <p>Track security issues over time</p>
+      </div>
+      <div className="report-card">
+        <FaShieldAlt className="report-icon" />
+        <h3>Security Score</h3>
+        <p>Overall security assessment</p>
+      </div>
+      <div className="report-card">
+        <FaNetworkWired className="report-icon" />
+        <h3>Network Map</h3>
+        <p>Visualize your network topology</p>
+      </div>
+      <div className="report-card">
+        <FaBug className="report-icon" />
+        <h3>Threat Intelligence</h3>
+        <p>Latest security threats</p>
+      </div>
+    </div>
+  </div>
+);
+
+const HelpSupport = () => (
+  <div className="help-support">
+    <h1>Help & Support</h1>
+    <div className="help-sections">
+      <div className="help-section">
+        <h3>Getting Started</h3>
+        <p>Learn how to use the Telsem security platform</p>
+      </div>
+      <div className="help-section">
+        <h3>Scan Types</h3>
+        <ul>
+          <li><strong>Comprehensive Scan:</strong> Full security assessment</li>
+          <li><strong>API Security Scan:</strong> Test API endpoints</li>
+          <li><strong>Network Scan:</strong> Discover network assets</li>
+          <li><strong>Subdomain Discovery:</strong> Find all subdomains</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+);
 
 export default Dashboard;

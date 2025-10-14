@@ -26,8 +26,7 @@ function Navbar() {
       <ul>
         <Link to='/' className='link'><li>Home</li></Link>  
         <Link to='/about' className='link'><li>About</li></Link>  
-        <Link to='/ctf' className='link'><li>CTF</li></Link>  
-        <Link to='/learn' className='link'><li>Learn</li></Link>  
+     
       </ul>
 
       {/* Conditional rendering based on auth state */}

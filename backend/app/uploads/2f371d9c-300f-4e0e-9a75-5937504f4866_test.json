@@ -1,0 +1,366 @@
+{
+  "domain": "example.com",
+  "subdomains": [
+    "www.example.com",
+    "api.example.com",
+    "mail.example.com",
+    "blog.example.com",
+    "shop.example.com",
+    "admin.example.com",
+    "test.example.com",
+    "dev.example.com",
+    "staging.example.com",
+    "cdn.example.com",
+    "ftp.example.com",
+    "ssh.example.com",
+    "db.example.com",
+    "app.example.com",
+    "secure.example.com"
+  ],
+  "subdomains_detailed": [
+    {
+      "subdomain": "www.example.com",
+      "ips": ["93.184.216.34"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 80,
+          "service": "http",
+          "state": "open"
+        },
+        {
+          "port": 443,
+          "service": "https",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [
+        {
+          "id": "CVE-2021-44228",
+          "description": "Apache Log4j Remote Code Execution vulnerability",
+          "severity": "Critical",
+          "type": "CVE",
+          "detected": "2024-01-15T10:30:00Z"
+        }
+      ],
+      "services": ["http:80", "https:443"]
+    },
+    {
+      "subdomain": "api.example.com",
+      "ips": ["93.184.216.35"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 443,
+          "service": "https",
+          "state": "open"
+        },
+        {
+          "port": 8080,
+          "service": "http-proxy",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [
+        {
+          "id": "CVE-2021-45046",
+          "description": "Apache Log4j Denial of Service vulnerability",
+          "severity": "High",
+          "type": "CVE",
+          "detected": "2024-01-15T10:35:00Z"
+        }
+      ],
+      "services": ["https:443", "http-proxy:8080"]
+    },
+    {
+      "subdomain": "mail.example.com",
+      "ips": ["93.184.216.36"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 25,
+          "service": "smtp",
+          "state": "open"
+        },
+        {
+          "port": 110,
+          "service": "pop3",
+          "state": "open"
+        },
+        {
+          "port": 143,
+          "service": "imap",
+          "state": "open"
+        },
+        {
+          "port": 993,
+          "service": "imaps",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [],
+      "services": ["smtp:25", "pop3:110", "imap:143", "imaps:993"]
+    },
+    {
+      "subdomain": "blog.example.com",
+      "ips": ["93.184.216.37"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 80,
+          "service": "http",
+          "state": "open"
+        },
+        {
+          "port": 443,
+          "service": "https",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [
+        {
+          "id": "CVE-2017-5638",
+          "description": "Apache Struts Remote Code Execution vulnerability",
+          "severity": "Critical",
+          "type": "CVE",
+          "detected": "2024-01-15T10:40:00Z"
+        }
+      ],
+      "services": ["http:80", "https:443"]
+    },
+    {
+      "subdomain": "shop.example.com",
+      "ips": ["93.184.216.38"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 443,
+          "service": "https",
+          "state": "open"
+        },
+        {
+          "port": 3306,
+          "service": "mysql",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [
+        {
+          "id": "CVE-2016-6662",
+          "description": "MySQL Remote Code Execution vulnerability",
+          "severity": "High",
+          "type": "CVE",
+          "detected": "2024-01-15T10:45:00Z"
+        }
+      ],
+      "services": ["https:443", "mysql:3306"]
+    },
+    {
+      "subdomain": "admin.example.com",
+      "ips": ["93.184.216.39"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 443,
+          "service": "https",
+          "state": "open"
+        },
+        {
+          "port": 22,
+          "service": "ssh",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [
+        {
+          "id": "CVE-2018-15473",
+          "description": "OpenSSH User Enumeration vulnerability",
+          "severity": "Medium",
+          "type": "CVE",
+          "detected": "2024-01-15T10:50:00Z"
+        }
+      ],
+      "services": ["https:443", "ssh:22"]
+    },
+    {
+      "subdomain": "test.example.com",
+      "ips": ["93.184.216.40"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 80,
+          "service": "http",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [],
+      "services": ["http:80"]
+    },
+    {
+      "subdomain": "dev.example.com",
+      "ips": ["93.184.216.41"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 3000,
+          "service": "http",
+          "state": "open"
+        },
+        {
+          "port": 5432,
+          "service": "postgresql",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [],
+      "services": ["http:3000", "postgresql:5432"]
+    },
+    {
+      "subdomain": "staging.example.com",
+      "ips": ["93.184.216.42"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 443,
+          "service": "https",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [],
+      "services": ["https:443"]
+    },
+    {
+      "subdomain": "cdn.example.com",
+      "ips": ["93.184.216.43"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 80,
+          "service": "http",
+          "state": "open"
+        },
+        {
+          "port": 443,
+          "service": "https",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [],
+      "services": ["http:80", "https:443"]
+    },
+    {
+      "subdomain": "ftp.example.com",
+      "ips": ["93.184.216.44"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 21,
+          "service": "ftp",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [
+        {
+          "id": "CVE-1999-0496",
+          "description": "FTP Bounce Attack vulnerability",
+          "severity": "Medium",
+          "type": "CVE",
+          "detected": "2024-01-15T11:00:00Z"
+        }
+      ],
+      "services": ["ftp:21"]
+    },
+    {
+      "subdomain": "ssh.example.com",
+      "ips": ["93.184.216.45"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 22,
+          "service": "ssh",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [],
+      "services": ["ssh:22"]
+    },
+    {
+      "subdomain": "db.example.com",
+      "ips": ["93.184.216.46"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 3306,
+          "service": "mysql",
+          "state": "open"
+        },
+        {
+          "port": 5432,
+          "service": "postgresql",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [
+        {
+          "id": "CVE-2012-2122",
+          "description": "MySQL Authentication Bypass vulnerability",
+          "severity": "Critical",
+          "type": "CVE",
+          "detected": "2024-01-15T11:05:00Z"
+        }
+      ],
+      "services": ["mysql:3306", "postgresql:5432"]
+    },
+    {
+      "subdomain": "app.example.com",
+      "ips": ["93.184.216.47"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 443,
+          "service": "https",
+          "state": "open"
+        },
+        {
+          "port": 8000,
+          "service": "http-alt",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [],
+      "services": ["https:443", "http-alt:8000"]
+    },
+    {
+      "subdomain": "secure.example.com",
+      "ips": ["93.184.216.48"],
+      "resolved": true,
+      "open_ports": [
+        {
+          "port": 443,
+          "service": "https",
+          "state": "open"
+        }
+      ],
+      "vulnerabilities": [],
+      "services": ["https:443"]
+    }
+  ],
+  "totalFound": 15,
+  "scanDuration": "45.23s",
+  "scan_timestamp": "2024-01-15T11:15:30Z",
+  "methods_used": ["subfinder", "assetfinder", "crt_sh", "dns_bruteforce"],
+  "statistics": {
+    "resolved": 15,
+    "unresolved": 0,
+    "unique_ips": 15,
+    "open_ports": 25,
+    "vulnerabilities": 7,
+    "methods_breakdown": {
+      "subfinder": 8,
+      "assetfinder": 5,
+      "crt_sh": 10,
+      "dns_bruteforce": 2
+    }
+  },
+  "note": "Comprehensive scan completed with multiple tools"
+}

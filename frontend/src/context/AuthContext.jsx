@@ -1,4 +1,3 @@
-// context/AuthContext.jsx - Fix the token exposure
 import React, { createContext, useState, useContext, useEffect } from 'react';
 
 const AuthContext = createContext();
@@ -15,44 +14,86 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [backendStatus, setBackendStatus] = useState('checking');
-    const [token, setToken] = useState(localStorage.getItem('token')); // Add token state
+    const [token, setToken] = useState(null);
 
-    // Check backend health on startup
+    const API_BASE = 'http://localhost:5000/api';
+
     useEffect(() => {
-        checkBackendHealth();
-        checkStoredAuth();
+        const initializeAuth = async () => {
+            await checkBackendHealth();
+            checkStoredAuth();
+        };
+        initializeAuth();
     }, []);
 
     const checkBackendHealth = async () => {
         try {
-            const response = await fetch('http://localhost:5000/api/health');
+            const response = await fetch(`${API_BASE}/health`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                timeout: 5000
+            });
             if (response.ok) {
                 setBackendStatus('connected');
-                console.log('✅ Backend is connected');
+                console.log('Backend is connected');
             } else {
                 setBackendStatus('error');
-                console.log('❌ Backend health check failed');
+                console.log(' Backend health check failed');
             }
         } catch (error) {
             setBackendStatus('error');
-            console.log('❌ Backend connection failed:', error);
+            console.log(' Backend connection failed:', error);
         }
     };
 
     const checkStoredAuth = () => {
-        const storedToken = localStorage.getItem('token');
+        const storedToken = localStorage.getItem('authToken');
         const userData = localStorage.getItem('user');
         
         if (storedToken && userData) {
-            setUser(JSON.parse(userData));
-            setToken(storedToken); // Set token state
+            try {
+                const parsedUser = JSON.parse(userData);
+                setUser(parsedUser);
+                setToken(storedToken);
+                console.log('Restored user session:', parsedUser.username);
+                
+                // Verify token is still valid
+                verifyToken(storedToken);
+            } catch (error) {
+                console.error(' Error parsing stored user data:', error);
+                handleLogout();
+            }
         }
         setLoading(false);
     };
 
+    const verifyToken = async (tokenToVerify) => {
+        try {
+            const response = await fetch(`${API_BASE}/auth/verify`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${tokenToVerify}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (!response.ok) {
+                console.log(' Token verification failed');
+                handleLogout();
+            }
+        } catch (error) {
+            console.error(' Token verification error:', error);
+            handleLogout();
+        }
+    };
+
     const login = async (username, password) => {
         try {
-            const response = await fetch('http://localhost:5000/api/login', {
+            console.log(' Attempting login for user:', username);
+            
+            const response = await fetch(`${API_BASE}/auth/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -62,23 +103,30 @@ export const AuthProvider = ({ children }) => {
 
             const data = await response.json();
 
-            if (response.ok) {
-                localStorage.setItem('token', data.access_token);
+            if (response.ok && data.token) {
+                // Store token and user data
+                localStorage.setItem('authToken', data.token);
                 localStorage.setItem('user', JSON.stringify(data.user));
                 setUser(data.user);
-                setToken(data.access_token); // Set token state
-                return { success: true };
+                setToken(data.token);
+                
+                console.log('Login successful for user:', data.user.username);
+                return { success: true, user: data.user };
             } else {
-                return { success: false, error: data.error };
+                console.log(' Login failed:', data.error);
+                return { success: false, error: data.error || 'Login failed' };
             }
         } catch (error) {
+            console.error(' Network error during login:', error);
             return { success: false, error: 'Failed to connect to server' };
         }
     };
 
     const register = async (username, email, password) => {
         try {
-            const response = await fetch('http://localhost:5000/api/register', {
+            console.log('👤 Attempting registration for user:', username);
+            
+            const response = await fetch(`${API_BASE}/auth/register`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -89,46 +137,94 @@ export const AuthProvider = ({ children }) => {
             const data = await response.json();
 
             if (response.ok) {
+                console.log('Registration successful for user:', username);
                 return { success: true };
             } else {
-                return { success: false, error: data.error };
+                console.log(' Registration failed:', data.error);
+                return { success: false, error: data.error || 'Registration failed' };
             }
         } catch (error) {
+            console.error(' Network error during registration:', error);
             return { success: false, error: 'Failed to connect to server' };
         }
     };
 
     const logout = () => {
-        localStorage.removeItem('token');
+        console.log(' Logging out user:', user?.username);
+        
+        // Clear local storage
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('user');
+        
+        // Reset states
+        setUser(null);
+        setToken(null);
+        
+        // Optional: Call backend logout endpoint
+        fetch(`${API_BASE}/auth/logout`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        }).catch(err => console.log('Backend logout call failed:', err));
+        
+        console.log('Logout completed');
+    };
+
+    const handleLogout = () => {
+        localStorage.removeItem('authToken');
         localStorage.removeItem('user');
         setUser(null);
-        setToken(null); // Clear token state
+        setToken(null);
     };
 
     const getAuthHeaders = () => {
-        const currentToken = token || localStorage.getItem('token');
+        const currentToken = token || localStorage.getItem('authToken');
         if (!currentToken) {
-            throw new Error('No authentication token found');
+            console.warn('⚠️ No authentication token found when requesting headers');
+            throw new Error('No authentication token found. Please log in again.');
         }
+        
         return {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${currentToken}`
         };
     };
 
-    // Add isAuthenticated computed property
+    const requireAuth = (actionCallback) => {
+        if (!user || !token) {
+            console.log('🔒 Authentication required for action');
+            return false;
+        }
+        return true;
+    };
+
     const isAuthenticated = !!user && !!token;
+
+    const debugAuthState = () => {
+        console.log('🔍 Auth State Debug:');
+        console.log('  - User:', user);
+        console.log('  - Token exists:', !!token);
+        console.log('  - Is Authenticated:', isAuthenticated);
+        console.log('  - Backend Status:', backendStatus);
+        console.log('  - Local Storage Token:', !!localStorage.getItem('authToken'));
+        console.log('  - Local Storage User:', !!localStorage.getItem('user'));
+    };
 
     const value = {
         user,
-        token, // Expose token
+        token,
         isAuthenticated,
         backendStatus,
+        loading,
         login,
         register,
         logout,
         getAuthHeaders,
-        loading
+        requireAuth,
+        debugAuthState,
+        checkBackendHealth
     };
 
     return (

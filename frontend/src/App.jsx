@@ -9,6 +9,7 @@ import Home from './pages/Home';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import './App.css';
+import NotFound from './pages/404';
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useAuth();
@@ -30,6 +31,7 @@ const Layout = ({ children }) => {
 };
 
 function App() {
+  
   return (
     
     <AuthProvider>
@@ -40,7 +42,8 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-        \
+            <Route path="*" element={<NotFound />} />
+        
             <Route
               path="/dashboard"
               element={
@@ -62,7 +65,9 @@ function App() {
           </Routes>
         </Layout>
       </Router>
+      
     </AuthProvider>
+    
   );
 }
 

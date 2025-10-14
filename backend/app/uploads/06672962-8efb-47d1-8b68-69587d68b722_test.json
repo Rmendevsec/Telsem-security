@@ -1,0 +1,13 @@
+{
+  "domain": "example.com",
+  "subdomains": ["www.example.com", "api.example.com"],
+  "subdomains_detailed": [
+    {
+      "subdomain": "www.example.com",
+      "ips": ["93.184.216.34"],
+      "resolved": true,
+      "open_ports": [80, 443],
+      "vulnerabilities": []
+    }
+  ]
+}
