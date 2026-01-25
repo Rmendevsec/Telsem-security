@@ -1,6 +1,5 @@
 from flask import jsonify
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
-from models import User
 from database import db
 from datetime import timedelta
 import traceback
